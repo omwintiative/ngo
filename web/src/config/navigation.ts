@@ -53,18 +53,22 @@ export const externalLinks = {
     'https://docs.google.com/forms/d/e/1FAIpQLSdbpXDuJbrMGJEiHPKb402GyS_8yeMM3oNxjU5d-rRlobGIgg/viewform',
   // "Become a Partner or Sponsor" button on Partner or Sponsor (Figma 94:4654)
   partnerForm: 'https://forms.gle/AbDFBENZBv6YzsXYA',
-  // TODO: social media. The Figma file has Facebook, Instagram, LinkedIn and
-  // WhatsApp icons but no page uses them and no addresses are given.
-  social: [] as NavLink[],
 } as const;
 
-/** Contact details exactly as shown in the Figma footer. */
+/**
+  Built-in contact details: from the Figma footer, location changed by the
+  client (Nov 2026). The website shows these until the admin saves the
+  details in Admin · Contact details (src/lib/contactDetails.ts), which
+  also holds the social links (none are built in).
+*/
 export const contact = {
-  location: 'Abuja, Nigeria',
+  location: 'Imo State, Nigeria',
   email: 'info@omwinitiative.org',
   emailHref: 'mailto:info@omwinitiative.org',
   phone: '+234 905 684 9780',
   phoneHref: 'tel:+2349056849780',
+  // Contact page intro, under "Contact OMWI" (Figma 94:5031)
+  intro: 'We want to hear from you. Send us a message and someone from our team will get back to you.',
 } as const;
 
 const getInvolvedLinks: NavLink[] = [

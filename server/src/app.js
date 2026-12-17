@@ -15,6 +15,7 @@ const categoryRoutes = require("./routes/categoryRoutes");
 const teamRoutes = require("./routes/teamRoutes");
 const pageRoutes = require("./routes/pageRoutes");
 const faqRoutes = require("./routes/faqRoutes");
+const contactDetailsRoutes = require("./routes/contactDetailsRoutes");
 const blogRoutes = require("./routes/blogRoutes");
 const contributorRoutes = require("./routes/contributorRoutes");
 const paymentRoutes = require("./routes/paymentRoutes");
@@ -67,6 +68,7 @@ app.use("/api/admin/categories", categoryRoutes.adminRouter);
 app.use("/api/admin/team", teamRoutes.adminRouter);
 app.use("/api/admin/pages", pageRoutes.adminRouter);
 app.use("/api/admin/faqs", faqRoutes.adminRouter);
+app.use("/api/admin/contact-details", contactDetailsRoutes.adminRouter);
 app.use("/api/admin", adminRoutes);
 app.use("/api/blogs", blogRoutes);
 app.use("/api/contributors", contributorRoutes);
@@ -77,6 +79,7 @@ app.use("/api/categories", categoryRoutes.publicRouter);
 app.use("/api/team", teamRoutes.publicRouter);
 app.use("/api/pages", pageRoutes.publicRouter);
 app.use("/api/faqs", faqRoutes.publicRouter);
+app.use("/api/contact-details", contactDetailsRoutes.publicRouter);
 
 app.get("/api/health", (req, res) => {
   return res.json({ status: "ok" });

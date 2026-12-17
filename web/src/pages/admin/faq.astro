@@ -24,7 +24,7 @@ const pages = [
       <p class="t-body-small" data-subtitle>&nbsp;</p>
     </div>
     <div class="admin-page-top__actions">
-      <Button href={pages[0].href} variant="outline" target="_blank" rel="noopener" data-view>
+      <Button href={pages[0].href} variant="outline" target="_blank" rel="noopener" data-view data-admin-view-site>
         View Page<span class="visually-hidden"> (opens in a new tab)</span>
       </Button>
       <Button data-save>Save Changes</Button>
@@ -135,7 +135,7 @@ const pages = [
 
 <script>
   import { api, ApiError } from '../../lib/api';
-  import { requireAdmin, formatDateTime } from '../../lib/admin';
+  import { requireAdmin, formatDateTime, publicSiteUrl } from '../../lib/admin';
   import type { FaqItem, FaqKey } from '../../data/faqs';
 
   interface Faq {
@@ -244,7 +244,7 @@ const pages = [
     active = key;
     tabs.forEach((t) => t.setAttribute('aria-pressed', String(t.dataset.tab === key)));
     sections.forEach((s) => (s.hidden = s.dataset.page !== key));
-    viewLink.href = section(key).dataset.href!;
+    viewLink.href = publicSiteUrl(section(key).dataset.href);
     showSubtitle();
   };
   tabs.forEach((t) => t.addEventListener('click', () => show(t.dataset.tab as FaqKey)));

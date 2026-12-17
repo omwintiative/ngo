@@ -6,6 +6,12 @@
   Left: intro and three contact cards (call, email, find us). Right: the
   message form. Side by side on desktop, stacked on tablet and mobile.
 
+  The intro and card details are the built-in ones (src/config/navigation.ts)
+  until the admin saves Admin · Contact details; the footer's script then
+  puts the saved ones in (src/lib/contactDetails.ts). The social links under
+  the cards (not in Figma; its note says to add them once the client has
+  them) show only for the links the admin has added.
+
   The form sends POST /api/contact { name, email, subject, message }.
   That endpoint is added in step 5 (API upgrades); until then sending
   shows the general error. Figma shows errors for name and email only.
@@ -15,25 +21,30 @@ import SectionHeading from '../SectionHeading.astro';
 import FormField from '../FormField.astro';
 import Button from '../Button.astro';
 import { contact } from '../../config/navigation';
+import { socialNetworks, type SocialKey } from '../../lib/contactDetails';
+import type { ImageMetadata } from 'astro';
 import phone from '../../assets/icons/phone-plum.svg';
 import envelope from '../../assets/icons/envelope-plum.svg';
 import mapPin from '../../assets/icons/map-pin-plum.svg';
 import check from '../../assets/icons/check-plum.svg';
+import facebook from '../../assets/icons/facebook-plum.svg';
+import instagram from '../../assets/icons/instagram-plum.svg';
+import linkedin from '../../assets/icons/linkedin-plum.svg';
+import whatsapp from '../../assets/icons/whatsapp-plum.svg';
 
 const cards = [
-  { icon: phone, label: 'Call us', value: contact.phone, href: contact.phoneHref },
-  { icon: envelope, label: 'Email us', value: contact.email, href: contact.emailHref },
-  { icon: mapPin, label: 'Find us', value: contact.location },
+  { icon: phone, label: 'Call us', value: contact.phone, href: contact.phoneHref, field: 'phone' },
+  { icon: envelope, label: 'Email us', value: contact.email, href: contact.emailHref, field: 'email' },
+  { icon: mapPin, label: 'Find us', value: contact.location, field: 'location' },
 ];
+const socialIcons: Record<SocialKey, ImageMetadata> = { facebook, instagram, linkedin, whatsapp };
 ---
 
 <section class="section" aria-labelledby="contact-title" data-reveal>
   <div class="contact">
     <div class="contact__text">
       <SectionHeading id="contact-title" eyebrow="Contact" title="Contact OMWI" />
-      <p class="t-body contact__lead">
-        We want to hear from you. Send us a message and someone from our team will get back to you.
-      </p>
+      <p class="t-body contact__lead" data-contact="intro">{contact.intro}</p>
       <ul class="cards">
         {
           cards.map((card) => (
@@ -44,17 +55,34 @@ const cards = [
               <div class="card__body">
                 <p class="t-body-small card__label">{card.label}</p>
                 {card.href ? (
-                  <a class="t-h4 card__value" href={card.href}>
+                  <a class="t-h4 card__value" href={card.href} data-contact={card.field}>
                     {card.value}
                   </a>
                 ) : (
-                  <p class="t-h4 card__value">{card.value}</p>
+                  <p class="t-h4 card__value" data-contact={card.field}>
+                    {card.value}
+                  </p>
                 )}
               </div>
             </li>
           ))
         }
       </ul>
+      <div class="social" hidden data-contact-social>
+        <p class="t-button">Follow us</p>
+        <ul class="social__list">
+          {
+            socialNetworks.map((network) => (
+              <li hidden data-social={network.key}>
+                <a class="social__link" href="#" target="_blank" rel="noopener noreferrer">
+                  <img src={socialIcons[network.key].src} width="22" height="22" alt="" />
+                  <span class="visually-hidden">OMWI on {network.label} (opens in a new tab)</span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
     </div>
 
     <form class="form" method="post" novalidate data-contact-form>
@@ -149,6 +177,34 @@ const cards = [
   }
   a.card__value:hover {
     color: var(--text-primary);
+  }
+
+  /* Social links: the look of the blog's share buttons (Figma Icon button 36:119) */
+  .social {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-12);
+  }
+  .social__list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-12);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .social__link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--size-icon-button);
+    height: var(--size-icon-button);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-button);
+    background: var(--bg-surface);
+  }
+  .social__link:hover {
+    background: var(--bg-soft);
   }
 
   /* Form card: 20 / 32 / 40 padding (mobile / tablet / desktop) */

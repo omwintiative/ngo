@@ -25,13 +25,13 @@ const organisation = {
   logo: Astro.site ? new URL('/apple-touch-icon.png', Astro.site).href : undefined,
   email: contact.email,
   telephone: contact.phone,
-  address: { '@type': 'PostalAddress', addressLocality: 'Abuja', addressCountry: 'NG' },
+  address: { '@type': 'PostalAddress', addressRegion: 'Imo', addressCountry: 'NG' },
 };
 ---
 
 <BaseLayout
   title="Ọmụgwọ Maternal Welfare Initiative"
-  description="OMWI promotes health equity and reproductive health dignity by expanding access to reproductive healthcare and education, wellness resources, and compassionate support."
+  description="OMWI promotes health equity and reproductive health by expanding access to reproductive healthcare and education, wellness resources, and compassionate support."
 >
   <script slot="head" type="application/ld+json" set:html={JSON.stringify(organisation)} />
   <HeroSlider />

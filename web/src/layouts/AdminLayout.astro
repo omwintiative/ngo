@@ -176,10 +176,12 @@ const { title, variant = 'shell', section } = Astro.props;
     }
 
     <script>
-      import { requireAdmin, signOut, publicSiteHome } from '../lib/admin';
+      import { requireAdmin, signOut, publicSiteUrl } from '../lib/admin';
 
-      // "View site" goes to the public site, also from admin.omwinitiative.org.
-      document.querySelectorAll<HTMLAnchorElement>('[data-admin-view-site]').forEach((a) => (a.href = publicSiteHome()));
+      // "View Site" and "View Page" open the public site, also from admin.omwinitiative.org.
+      document
+        .querySelectorAll<HTMLAnchorElement>('[data-admin-view-site]')
+        .forEach((a) => (a.href = publicSiteUrl(a.getAttribute('href') ?? '/')));
       document.querySelectorAll('[data-admin-sign-out]').forEach((b) => b.addEventListener('click', () => signOut()));
 
       // Menu (tablet and phones)

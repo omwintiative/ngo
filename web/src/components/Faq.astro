@@ -8,6 +8,8 @@
 
   Questions: the built-in list for the page (src/data/faqs.ts); the list
   saved in Admin · FAQ (GET /api/faqs/:page) replaces it when it arrives.
+  The list stays hidden while it loads, so visitors do not first read the
+  built-in questions (see hideWhileLoading in src/lib/api.ts).
 */
 import SectionHeading from './SectionHeading.astro';
 import TextLink from './TextLink.astro';
@@ -132,7 +134,7 @@ const items = faqLists[page];
 </style>
 
 <script>
-  import { api } from '../lib/api';
+  import { getSaved, hideWhileLoading } from '../lib/api';
 
   interface Faq {
     items: { question: string; answer: string }[];
@@ -142,21 +144,19 @@ const items = faqLists[page];
     const list = section.querySelector<HTMLElement>('[data-faq-list]')!;
     const model = list.querySelector<HTMLDetailsElement>('.faq__item');
     if (!model) return;
-    api<Faq>(`/faqs/${encodeURIComponent(section.dataset.faq!)}`)
-      .then(({ items }) => {
-        if (!items.length) return;
-        list.replaceChildren(
-          ...items.map((item, i) => {
-            const details = model.cloneNode(true) as HTMLDetailsElement;
-            details.open = i === 0;
-            details.querySelector('h3')!.textContent = item.question;
-            details.querySelector('.faq__answer')!.textContent = item.answer;
-            return details;
-          }),
-        );
-      })
-      .catch(() => {
-        // Not saved yet in the admin (or the API is unreachable): the built-in questions stay.
-      });
+    // Not saved yet in the admin (or the API stays unreachable): the built-in questions stay.
+    const loading = getSaved<Faq>(`/faqs/${encodeURIComponent(section.dataset.faq!)}`).then((faq) => {
+      if (!faq?.items.length) return;
+      list.replaceChildren(
+        ...faq.items.map((item, i) => {
+          const details = model.cloneNode(true) as HTMLDetailsElement;
+          details.open = i === 0;
+          details.querySelector('h3')!.textContent = item.question;
+          details.querySelector('.faq__answer')!.textContent = item.answer;
+          return details;
+        }),
+      );
+    });
+    hideWhileLoading([list], loading);
   });
 </script>

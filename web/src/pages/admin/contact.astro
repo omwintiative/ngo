@@ -1,0 +1,206 @@
+---
+/*
+  Admin · Contact details (not in the Figma admin; added 17 Dec 2026, in the
+  style of Admin · FAQ). The phone, email and location shown on the Contact
+  page and in the footer, the Contact page's intro, and its social links
+  (each shows only when filled in). The form starts from the saved details,
+  or from the website's built-in ones (src/config/navigation.ts) until the
+  first save. Same rules as the API (server/src/routes/contactDetailsRoutes.js).
+*/
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import Button from '../../components/Button.astro';
+import FormField from '../../components/FormField.astro';
+import { contact } from '../../config/navigation';
+import { socialNetworks } from '../../lib/contactDetails';
+
+const builtIn = {
+  phone: contact.phone,
+  email: contact.email,
+  location: contact.location,
+  intro: contact.intro,
+  social: Object.fromEntries(socialNetworks.map((n) => [n.key, ''])),
+};
+---
+
+<AdminLayout title="Contact details" section="contact">
+  <div class="admin-page-top">
+    <div class="admin-page-header">
+      <h1 class="t-h3">Contact details</h1>
+      <p class="t-body-small" data-subtitle>&nbsp;</p>
+    </div>
+    <div class="admin-page-top__actions">
+      <Button href="/contact" variant="outline" target="_blank" rel="noopener" data-admin-view-site>
+        View Page<span class="visually-hidden"> (opens in a new tab)</span>
+      </Button>
+      <Button type="submit" form="contact-details-form" disabled data-save>Save Changes</Button>
+    </div>
+  </div>
+
+  <p class="admin-alert admin-alert--success" role="status" data-status></p>
+
+  <form class="contact-details" id="contact-details-form" method="post" novalidate hidden data-form>
+    <section class="admin-card" aria-labelledby="details-title">
+      <h2 class="t-h4" id="details-title">Phone, email and location</h2>
+      <p class="t-body-small admin-card__note">Shown on the Contact page and in the footer of every page.</p>
+      <div class="admin-form">
+        <FormField name="phone" label="Phone number" type="tel" helper="Include the country code, for example +234." required />
+        <FormField name="email" label="Email address" type="email" required />
+        <FormField name="location" label="Location" helper="Shown as “Find us” on the Contact page." required />
+      </div>
+    </section>
+
+    <section class="admin-card" aria-labelledby="intro-title">
+      <h2 class="t-h4" id="intro-title">Contact page intro</h2>
+      <FormField name="intro" label="Intro text" type="textarea" helper="Shown under the “Contact OMWI” heading." required />
+    </section>
+
+    <section class="admin-card" aria-labelledby="social-title">
+      <h2 class="t-h4" id="social-title">Social media links</h2>
+      <p class="t-body-small admin-card__note">
+        Shown as “Follow us” on the Contact page. Paste the full address of each page. Leave a link empty to hide it.
+      </p>
+      <div class="admin-form">
+        {socialNetworks.map((n) => <FormField name={n.key} label={n.label} type="url" placeholder={n.example} />)}
+      </div>
+    </section>
+  </form>
+
+  <script type="application/json" data-built-in set:html={JSON.stringify(builtIn)} />
+</AdminLayout>
+
+<style>
+  .contact-details {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-24);
+    max-width: var(--size-admin-form-column);
+  }
+</style>
+
+<script>
+  import { api, ApiError } from '../../lib/api';
+  import { requireAdmin, formatDateTime } from '../../lib/admin';
+  import { socialNetworks, type ContactDetails, type SocialKey } from '../../lib/contactDetails';
+
+  // Same limits as the API (server/src/models/ContactDetails.js).
+  const LIMITS = { phone: 30, email: 254, location: 120, intro: 500, link: 300 };
+
+  type Name = 'phone' | 'email' | 'location' | 'intro' | SocialKey;
+  type Details = Omit<ContactDetails, 'updatedAt'>;
+
+  const form = document.querySelector<HTMLFormElement>('[data-form]')!;
+  const subtitle = document.querySelector<HTMLElement>('[data-subtitle]')!;
+  const saveButton = document.querySelector<HTMLButtonElement>('[data-save]')!;
+  const statusEl = document.querySelector<HTMLElement>('[data-status]')!;
+  const alertEl = document.querySelector<HTMLElement>('[data-admin-alert]')!;
+  const builtIn = JSON.parse(document.querySelector('[data-built-in]')!.textContent!) as Details;
+
+  const control = (name: Name) => form.elements.namedItem(name) as HTMLInputElement | HTMLTextAreaElement;
+  const value = (name: Name) => control(name).value.trim();
+  const setError = (name: Name, message: string) => {
+    control(name).setAttribute('aria-invalid', message ? 'true' : 'false');
+    form.querySelector(`[data-error-for="${name}"]`)!.textContent = message;
+  };
+
+  (['phone', 'email', 'location', 'intro'] as const).forEach((name) => (control(name).maxLength = LIMITS[name]));
+  socialNetworks.forEach(({ key }) => (control(key).maxLength = LIMITS.link));
+
+  let unsaved = false;
+  form.addEventListener('input', (event) => {
+    unsaved = true;
+    const name = (event.target as HTMLInputElement).name as Name;
+    if (name) setError(name, '');
+  });
+  window.addEventListener('beforeunload', (event) => {
+    if (unsaved) event.preventDefault();
+  });
+
+  const fill = (details: Details) => {
+    (['phone', 'email', 'location', 'intro'] as const).forEach((name) => (control(name).value = details[name]));
+    socialNetworks.forEach(({ key }) => (control(key).value = details.social[key] ?? ''));
+  };
+
+  const showSaved = (details: ContactDetails | null) => {
+    subtitle.textContent = details?.updatedAt
+      ? `Last saved ${formatDateTime(details.updatedAt)} · shown on the website`
+      : 'Not saved yet · the website shows the details below';
+  };
+
+  const isHttps = (text: string) => {
+    try {
+      return new URL(text).protocol === 'https:';
+    } catch {
+      return false;
+    }
+  };
+
+  // Marks what needs fixing and returns the details, or null.
+  const read = (): Details | null => {
+    // People often paste "www.facebook.com/…": add the https:// the website needs.
+    socialNetworks.forEach(({ key }) => {
+      const link = value(key);
+      if (link && !/^[a-z][a-z\d+.-]*:/i.test(link)) control(key).value = `https://${link}`;
+    });
+    const phone = value('phone');
+    const phoneOk = /^\+?[\d -]+$/.test(phone) && (phone.match(/\d/g) ?? []).length >= 7;
+    setError('phone', phoneOk ? '' : 'Enter a phone number using digits and spaces, with + before the country code.');
+    setError('email', /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value('email')) ? '' : 'Enter a valid email address.');
+    setError('location', value('location') ? '' : 'Enter the location.');
+    setError('intro', value('intro') ? '' : 'Enter the intro text.');
+    socialNetworks.forEach(({ key, label }) => {
+      const link = value(key);
+      setError(key, !link || isHttps(link) ? '' : `Enter the full ${label} address, starting with https://, or leave it empty.`);
+    });
+
+    const invalid = form.querySelector<HTMLElement>('[aria-invalid="true"]');
+    if (invalid) {
+      invalid.focus();
+      return null;
+    }
+    return {
+      phone,
+      email: value('email'),
+      location: value('location'),
+      intro: value('intro'),
+      social: Object.fromEntries(socialNetworks.map(({ key }) => [key, value(key)])) as Details['social'],
+    };
+  };
+
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    alertEl.textContent = '';
+    statusEl.textContent = '';
+    const details = read();
+    if (!details) {
+      alertEl.textContent = 'Some details need fixing. See the messages under the fields.';
+      return;
+    }
+    saveButton.disabled = true;
+    try {
+      const { details: saved } = await api<{ details: ContactDetails }>('/admin/contact-details', {
+        method: 'PUT',
+        body: JSON.stringify(details),
+      });
+      fill(saved);
+      unsaved = false;
+      showSaved(saved);
+      statusEl.textContent = 'Contact details saved. They are now on the website.';
+    } catch (error) {
+      alertEl.textContent = error instanceof ApiError ? error.message : 'The changes were not saved. Please try again.';
+    } finally {
+      saveButton.disabled = false;
+    }
+  });
+
+  requireAdmin().then(async () => {
+    try {
+      const { details } = await api<{ details: ContactDetails | null }>('/admin/contact-details');
+      fill(details ?? builtIn);
+      showSaved(details);
+      form.hidden = false;
+      saveButton.disabled = false;
+    } catch {
+      alertEl.textContent = 'The contact details could not load. Please refresh the page.';
+    }
+  });
+</script>

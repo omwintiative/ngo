@@ -47,10 +47,13 @@ export function requireAdmin(): Promise<AdminUser> {
   return adminCheck;
 }
 
-/** The public site's home page, also when the admin runs on admin.omwinitiative.org. */
-export function publicSiteHome(): string {
+/**
+ * A page of the public site (`path` such as "/contact"), also when the admin
+ * runs on admin.omwinitiative.org, where "/" opens the admin instead.
+ */
+export function publicSiteUrl(path = '/'): string {
   const { protocol, hostname, port } = window.location;
-  return hostname.startsWith('admin.') ? `${protocol}//${hostname.slice('admin.'.length)}${port ? `:${port}` : ''}/` : '/';
+  return hostname.startsWith('admin.') ? `${protocol}//${hostname.slice('admin.'.length)}${port ? `:${port}` : ''}${path}` : path;
 }
 
 export async function signOut(): Promise<void> {

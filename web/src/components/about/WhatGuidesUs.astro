@@ -1,26 +1,28 @@
 ---
 /*
   About "What guides us", from Figma Section / What guides us (152:10142).
-  A photo with a caption and four principle cards. Photo beside the cards
-  on tablet and desktop, above them on mobile.
+  A picture and four principle cards. Picture beside the cards on tablet and
+  desktop, above them on mobile. The client replaced the Figma photo (and its
+  fade and caption) with the SDG icon in Nov 2026.
 
   Icons exactly as Figma draws them: a 24px heart on every card on tablet
   and desktop; each card's own 28px icon on mobile.
 */
 import { Image } from 'astro:assets';
 import SectionHeading from '../SectionHeading.astro';
-import photo from '../../assets/photos/stock-doctor-and-girl.jpg';
+// UN SDG target 3.1 icon, with its text panels cropped off as the client asked.
+import photo from '../../assets/photos/sdg-target-3-1.jpg';
 import heart from '../../assets/icons/heart-plum.svg';
 import handHeart from '../../assets/icons/hand-heart-plum.svg';
 import shieldCheck from '../../assets/icons/shield-check-plum.svg';
 import arrowUpRight from '../../assets/icons/arrow-up-right-plum-24.svg';
 
-// Copy as in Figma.
+// Copy as in Figma; Vision from the client (Nov 2026).
 const principles = [
   {
     icon: heart,
     title: 'Our Vision',
-    text: 'A society where every woman in underserved communities thrives with unrestricted access to comprehensive reproductive healthcare, dignified period equity, and empowering education.',
+    text: 'A world where every pregnancy and birth is safe, health equity is a reality, and period poverty is eradicated.',
   },
   {
     icon: handHeart,
@@ -48,18 +50,10 @@ const principles = [
       <Image
         class="guides__img"
         src={photo}
-        alt="A doctor listening to a girl’s heartbeat with a stethoscope while a woman looks on"
-        widths={[400, 700, 1100]}
+        alt="The UN Sustainable Development Goal icon for reducing maternal mortality: a white figure of a pregnant woman with hearts, on green"
+        widths={[400, 815]}
         sizes="(min-width: 1200px) 560px, (min-width: 768px) 360px, 100vw"
       />
-      <span class="guides__fade" aria-hidden="true"></span>
-      <span class="guides__accent" aria-hidden="true">
-        <img src={heart.src} width="28" height="28" alt="" />
-      </span>
-      <figcaption class="guides__caption">
-        <span class="t-eyebrow guides__caption-label">Community health</span>
-        <span class="guides__caption-title">Care that reaches every corner</span>
-      </figcaption>
     </figure>
 
     <ul class="guides__stack">
@@ -99,51 +93,12 @@ const principles = [
     border: 1px solid var(--border-default);
     border-radius: var(--radius-card);
   }
-  .guides__img,
-  .guides__fade {
+  .guides__img {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
-  }
-  .guides__img {
     object-fit: cover;
-  }
-  .guides__fade {
-    background: linear-gradient(180deg, transparent 0%, var(--media-fade-color) 100%);
-  }
-  .guides__accent {
-    position: absolute;
-    top: var(--space-16);
-    left: var(--space-16);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: var(--size-icon-tile);
-    height: var(--size-icon-tile);
-    border-radius: var(--radius-card);
-    background: var(--bg-soft);
-  }
-  .guides__caption {
-    position: absolute;
-    right: var(--space-16);
-    bottom: var(--space-40);
-    left: var(--space-16);
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-6);
-    padding: var(--space-16);
-    border-radius: var(--radius-button);
-    background: var(--bg-caption);
-    box-shadow: var(--shadow-caption);
-  }
-  .guides__caption-label {
-    color: var(--text-muted);
-  }
-  .guides__caption-title {
-    font-size: var(--type-body-default-size);
-    line-height: var(--type-body-small-line);
-    font-weight: var(--weight-semibold);
   }
 
   .guides__stack {
@@ -199,15 +154,6 @@ const principles = [
       flex: none;
       width: var(--size-guides-media-width-tablet);
       height: var(--size-guides-media-height-tablet);
-    }
-    .guides__accent {
-      top: var(--space-24);
-      left: var(--space-24);
-    }
-    .guides__caption {
-      right: var(--space-24);
-      bottom: var(--space-48);
-      left: var(--space-24);
     }
     .guides__stack {
       flex: 1;

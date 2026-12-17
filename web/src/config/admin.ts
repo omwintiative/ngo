@@ -17,6 +17,7 @@ import settings from '../assets/icons/admin/nav-settings.svg';
 import team from '../assets/icons/admin/nav-team.svg';
 import privacy from '../assets/icons/admin/nav-privacy.svg';
 import faq from '../assets/icons/admin/nav-faq.svg';
+import contact from '../assets/icons/admin/nav-contact.svg';
 
 export const adminPaths = {
   dashboard: '/admin',
@@ -34,6 +35,7 @@ export const adminPaths = {
   message: '/admin/messages/view',
   team: '/admin/team',
   faq: '/admin/faq',
+  contact: '/admin/contact',
   privacy: '/admin/privacy-policy',
   settings: '/admin/settings',
 } as const;
@@ -46,6 +48,7 @@ export type AdminSection =
   | 'messages'
   | 'team'
   | 'faq'
+  | 'contact'
   | 'privacy'
   | 'settings';
 
@@ -57,6 +60,7 @@ export const adminNav: { section: AdminSection; label: string; href: string; ico
   { section: 'messages', label: 'Messages', href: adminPaths.messages, icon: messages },
   { section: 'team', label: 'Team', href: adminPaths.team, icon: team },
   { section: 'faq', label: 'FAQ', href: adminPaths.faq, icon: faq },
+  { section: 'contact', label: 'Contact details', href: adminPaths.contact, icon: contact },
   { section: 'privacy', label: 'Privacy Policy', href: adminPaths.privacy, icon: privacy },
   { section: 'settings', label: 'Settings', href: adminPaths.settings, icon: settings },
 ];

@@ -2,7 +2,7 @@
 /*
   One programme, from Figma Programme / Maternal Health (93:2511) and its
   siblings. Desktop: text and framed photo side by side, the photo on the
-  right for 01, 03, 05 and on the left for 02, 04; tint background on the
+  right for 01, 03 and on the left for 02, 04; tint background on the
   odd ones. Tablet and mobile: photo first, then text.
 */
 import FramedPhoto from '../FramedPhoto.astro';
@@ -38,7 +38,11 @@ const photoFirst = index % 2 === 1;
       <span class="programme__tile" aria-hidden="true">
         <img src={p.icon.src} width="28" height="28" alt="" />
       </span>
-      <h2 class="t-h2" id={`${p.id}-title`}>{p.title}</h2>
+      <hgroup class="programme__heading">
+        <h2 class="t-h2" id={`${p.id}-title`}>{p.title}</h2>
+        {p.fullName && <p class="t-body programme__full-name">{p.fullName}</p>}
+      </hgroup>
+      {p.tagline && <p class="t-h4">{p.tagline}</p>}
       <p class="t-body programme__body">{p.text}</p>
       <TextLink href={paths.donate}>Support this programme</TextLink>
     </div>
@@ -65,6 +69,15 @@ const photoFirst = index % 2 === 1;
     height: var(--size-icon-tile);
     border-radius: var(--radius-card);
     background: var(--bg-soft);
+  }
+  .programme__heading {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+  .programme__full-name {
+    color: var(--text-muted);
+    font-style: italic;
   }
   .programme__body {
     color: var(--text-muted);
